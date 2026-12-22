@@ -90,6 +90,12 @@ export interface PurchaseInput {
   subcategory: string | null;
 }
 
+export interface BackupImportReport {
+  wardrobeImported: number;
+  wishlistImported: number;
+  purchasesImported: number;
+}
+
 interface PormaContextValue {
   hydrated: boolean;
   loading: boolean;
@@ -117,6 +123,7 @@ interface PormaContextValue {
   markWishlistPurchased: (input: PurchaseInput) => Promise<void>;
   updateProfile: (updates: Partial<Pick<ProfileSettings, "fullName" | "currency" | "monthlyBudget" | "stylePreferences">>) => Promise<void>;
   migrateLocalData: () => Promise<MigrationReport>;
+  importBackupData: (rawJson: unknown) => Promise<BackupImportReport>;
   discardLocalRecordsAfterMigration: () => void;
   resetLocalWorkspace: () => void;
   signOut: () => Promise<void>;
@@ -555,6 +562,129 @@ export function PormaProvider({ children }: { children: React.ReactNode }) {
     return report;
   }, [user]);
 
+  const importBackupData = React.useCallback(
+    async (rawJson: unknown): Promise<BackupImportReport> => {
+      if (!rawJson || typeof rawJson !== "object") {
+        throw new Error("Invalid backup file format.");
+      }
+      const data = rawJson as Partial<LocalPormaStore>;
+      const incomingWardrobe = Array.isArray(data.wardrobeItems)
+        ? data.wardrobeItems
+        : [];
+      const incomingWishlist = Array.isArray(data.wishlistItems)
+        ? data.wishlistItems
+        : [];
+      const incomingPurchases = Array.isArray(data.purchaseHistory)
+        ? data.purchaseHistory
+        : [];
+
+      if (
+        incomingWardrobe.length === 0 &&
+        incomingWishlist.length === 0 &&
+        incomingPurchases.length === 0 &&
+        !data.profile
+      ) {
+        throw new Error("This backup file contains no Japorms records.");
+      }
+
+      const existingWardrobeIds = new Set(store.wardrobeItems.map((i) => i.id));
+      const existingWishlistIds = new Set(store.wishlistItems.map((i) => i.id));
+      const existingPurchaseIds = new Set(store.purchaseHistory.map((i) => i.id));
+
+      const newWardrobe = incomingWardrobe.filter(
+        (i): i is WardrobeItem =>
+          Boolean(i && typeof i.id === "string" && typeof i.name === "string") &&
+          !existingWardrobeIds.has(i.id),
+      );
+      const newWishlist = incomingWishlist.filter(
+        (i): i is WishlistItem =>
+          Boolean(i && typeof i.id === "string" && typeof i.name === "string") &&
+          !existingWishlistIds.has(i.id),
+      );
+      const newPurchases = incomingPurchases.filter(
+        (i): i is PurchaseRecord =>
+          Boolean(i && typeof i.id === "string" && typeof i.itemName === "string") &&
+          !existingPurchaseIds.has(i.id),
+      );
+
+      const targetUserId = user?.id ?? "local-user";
+      const client = mode === "supabase" ? getSupabaseBrowserClient() : null;
+
+      const savedWardrobe: WardrobeItem[] = [];
+      const savedWishlist: WishlistItem[] = [];
+      const savedPurchases: PurchaseRecord[] = [];
+
+      if (client && user) {
+        for (const item of newWardrobe) {
+          savedWardrobe.push(
+            await insertWardrobeItemRow(client, { ...item, userId: targetUserId }),
+          );
+        }
+        for (const item of newWishlist) {
+          savedWishlist.push(
+            await insertWishlistItemRow(client, { ...item, userId: targetUserId }),
+          );
+        }
+        for (const rec of newPurchases) {
+          savedPurchases.push(
+            await insertPurchaseRecordRow(client, { ...rec, userId: targetUserId }),
+          );
+        }
+      } else {
+        for (const item of newWardrobe) {
+          savedWardrobe.push({ ...item, userId: targetUserId });
+        }
+        for (const item of newWishlist) {
+          savedWishlist.push({ ...item, userId: targetUserId });
+        }
+        for (const rec of newPurchases) {
+          savedPurchases.push({ ...rec, userId: targetUserId });
+        }
+      }
+
+      let nextProfile = store.profile;
+      if (data.profile && typeof data.profile === "object") {
+        const mergedProfile: ProfileSettings = {
+          ...store.profile,
+          fullName: data.profile.fullName ?? store.profile.fullName,
+          currency: data.profile.currency ?? store.profile.currency,
+          monthlyBudget:
+            typeof data.profile.monthlyBudget === "number"
+              ? data.profile.monthlyBudget
+              : store.profile.monthlyBudget,
+          stylePreferences:
+            typeof data.profile.stylePreferences === "string"
+              ? data.profile.stylePreferences
+              : store.profile.stylePreferences,
+          updatedAt: new Date().toISOString(),
+        };
+        nextProfile =
+          client && user
+            ? await upsertProfileRow(client, mergedProfile)
+            : mergedProfile;
+      }
+
+      setStore((prev) => {
+        const next: LocalPormaStore = {
+          ...prev,
+          profile: nextProfile,
+          wardrobeItems: [...savedWardrobe, ...prev.wardrobeItems],
+          wishlistItems: [...savedWishlist, ...prev.wishlistItems],
+          purchaseHistory: [...savedPurchases, ...prev.purchaseHistory],
+        };
+        if (mode === "local") persistLocal(next);
+        return next;
+      });
+
+      return {
+        wardrobeImported: savedWardrobe.length,
+        wishlistImported: savedWishlist.length,
+        purchasesImported: savedPurchases.length,
+      };
+    },
+    [mode, persistLocal, store.profile, store.purchaseHistory, store.wardrobeItems, store.wishlistItems, user],
+  );
+
   const discardLocalRecordsAfterMigration = React.useCallback(() => {
     clearLocalStore();
     setHasLocalRecordsToMigrate(false);
@@ -604,6 +734,7 @@ export function PormaProvider({ children }: { children: React.ReactNode }) {
       markWishlistPurchased,
       updateProfile,
       migrateLocalData,
+      importBackupData,
       discardLocalRecordsAfterMigration,
       resetLocalWorkspace,
       signOut,
@@ -630,6 +761,7 @@ export function PormaProvider({ children }: { children: React.ReactNode }) {
       markWishlistPurchased,
       updateProfile,
       migrateLocalData,
+      importBackupData,
       discardLocalRecordsAfterMigration,
       resetLocalWorkspace,
       signOut,

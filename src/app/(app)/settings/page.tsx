@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CheckCircle2, Database, Download, LogOut, Trash2, UploadCloud } from "lucide-react";
+import { CheckCircle2, Database, Download, LogOut, Trash2, Upload, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Input,
@@ -30,6 +30,7 @@ export default function SettingsPage() {
     purchaseHistory,
     updateProfile,
     migrateLocalData,
+    importBackupData,
     discardLocalRecordsAfterMigration,
     resetLocalWorkspace,
     signOut,
@@ -49,6 +50,10 @@ export default function SettingsPage() {
 
   const [migrating, setMigrating] = React.useState(false);
   const [migrationReport, setMigrationReport] = React.useState<MigrationReport | null>(null);
+  const [importing, setImporting] = React.useState(false);
+  const [importMessage, setImportMessage] = React.useState<string | null>(null);
+  const [importError, setImportError] = React.useState<string | null>(null);
+  const importInputRef = React.useRef<HTMLInputElement | null>(null);
   const [confirmClearLocal, setConfirmClearLocal] = React.useState(false);
   const [confirmReset, setConfirmReset] = React.useState(false);
 
@@ -147,6 +152,30 @@ export default function SettingsPage() {
     link.download = "japorms-backup.json";
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function handleImportJson(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setImportMessage(null);
+    setImportError(null);
+    setImporting(true);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as unknown;
+      const report = await importBackupData(parsed);
+      setImportMessage(
+        `Restored ${report.wardrobeImported} wardrobe, ${report.wishlistImported} wishlist, and ${report.purchasesImported} purchase records.`,
+      );
+    } catch (err) {
+      setImportError(
+        err instanceof Error ? err.message : "Could not import backup file.",
+      );
+    } finally {
+      setImporting(false);
+    }
   }
 
   async function handleMigrate() {
@@ -341,14 +370,21 @@ export default function SettingsPage() {
             </Panel>
           ) : null}
 
-          {/* Export & Reset */}
+          {/* Export, Import & Reset */}
           <Panel className="p-6 space-y-3">
             <h2 className="font-serif text-xl font-medium text-ink">
-              Data Export
+              Data Export &amp; Restore
             </h2>
             <p className="text-xs text-ink-muted">
-              Download your actual records at any time.
+              Download or restore your actual records across devices.
             </p>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => void handleImportJson(e)}
+              className="hidden"
+            />
             <div className="flex flex-col gap-2">
               <Button
                 variant="outline"
@@ -363,6 +399,24 @@ export default function SettingsPage() {
                 <Download className="h-3.5 w-3.5" />
                 Export Full JSON Backup
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={importing}
+                onClick={() => importInputRef.current?.click()}
+              >
+                <Upload className="h-3.5 w-3.5" />
+                {importing ? "Importing..." : "Import JSON Backup"}
+              </Button>
+              {importError ? (
+                <p className="text-xs text-rust">{importError}</p>
+              ) : null}
+              {importMessage ? (
+                <p className="inline-flex items-start gap-1.5 text-xs text-olive">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{importMessage}</span>
+                </p>
+              ) : null}
               {mode === "local" ? (
                 <Button
                   variant="ghost"
