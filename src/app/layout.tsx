@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { PormaProvider } from "@/providers/porma-provider";
@@ -15,6 +15,10 @@ const manrope = Manrope({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#78836A",
+};
+
 export const metadata: Metadata = {
   title: {
     default: "Japorms — Personal Wardrobe & Shopping Studio",
@@ -22,6 +26,12 @@ export const metadata: Metadata = {
   },
   description:
     "Manage your personal wardrobe, capture items to buy, analyze gaps, and track your style budget.",
+  applicationName: "Japorms",
+  appleWebApp: {
+    capable: true,
+    title: "Japorms",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({
