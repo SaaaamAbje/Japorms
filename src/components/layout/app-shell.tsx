@@ -7,6 +7,8 @@ import {
   AlertCircle,
   BarChart3,
   Camera,
+  ChevronRight,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -27,12 +29,12 @@ import { cn } from "@/lib/utils";
 import { usePorma } from "@/providers/porma-provider";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/wardrobe", label: "My Wardrobe", icon: Shirt },
-  { href: "/to-buy", label: "To Buy", icon: ShoppingBag },
-  { href: "/recommendations", label: "Recommendations", icon: Sparkles },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard },
+  { href: "/wardrobe", label: "My Wardrobe", mobileLabel: "Wardrobe", icon: Shirt },
+  { href: "/to-buy", label: "To Buy", mobileLabel: "To Buy", icon: ShoppingBag },
+  { href: "/recommendations", label: "Recommendations", mobileLabel: "Recs", icon: Sparkles },
+  { href: "/analytics", label: "Analytics", mobileLabel: "Analytics", icon: BarChart3 },
+  { href: "/settings", label: "Settings", mobileLabel: "Settings", icon: Settings },
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -52,12 +54,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     signOut,
   } = usePorma();
 
-  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null);
   const drawerStartX = React.useRef<number | null>(null);
   const [drawerOffset, setDrawerOffset] = React.useState(0);
 
+  React.useEffect(() => {
+    if (mobileSearchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [mobileSearchOpen]);
+
+  // Close overlays automatically on route change
+  React.useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setMobileSearchOpen(false);
     if (pathname !== "/wardrobe" && pathname !== "/to-buy") {
       router.push("/wardrobe");
     }
@@ -70,12 +86,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   function handleDrawerPointerMove(e: React.PointerEvent<HTMLElement>) {
     if (drawerStartX.current === null) return;
     const dx = e.clientX - drawerStartX.current;
-    if (dx < 0) setDrawerOffset(dx);
+    if (dx > 0) setDrawerOffset(dx);
   }
 
   function handleDrawerPointerEnd() {
-    if (drawerOffset < -80) {
-      setMobileOpen(false);
+    if (drawerOffset > 80) {
+      setMobileMenuOpen(false);
     }
     drawerStartX.current = null;
     setDrawerOffset(0);
@@ -86,8 +102,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     user?.email?.split("@")[0] ||
     (mode === "local" ? "Local Workspace" : "Account");
 
+  const isMoreActive =
+    pathname.startsWith("/recommendations") ||
+    pathname.startsWith("/analytics") ||
+    pathname.startsWith("/settings");
+
   return (
-    <div className="flex min-h-screen bg-canvas text-ink pb-20 lg:pb-0">
+    <div className="flex min-h-screen bg-canvas text-ink">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex">
         <div className="flex h-16 items-center border-b border-line px-6">
@@ -182,12 +203,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile Swipeable Drawer */}
-      {mobileOpen ? (
+      {/* Mobile "More" Swipeable Right Sheet */}
+      {mobileMenuOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-ink/30 backdrop-blur-[1px]"
-            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 bg-ink/35 backdrop-blur-[1px]"
+            onClick={() => setMobileMenuOpen(false)}
           />
           <aside
             onPointerDown={handleDrawerPointerDown}
@@ -202,48 +223,122 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "none",
               touchAction: "pan-y",
             }}
-            className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface shadow-lg"
+            className="fixed inset-y-0 right-0 flex w-80 max-w-[88vw] flex-col border-l border-line bg-surface shadow-xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
           >
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
-              <JapormsLogo size="sm" />
+              <span className="font-serif text-lg font-semibold text-ink">
+                More
+              </span>
               <button
                 type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close navigation menu"
-                className="rounded-lg p-1.5 text-ink-muted hover:bg-canvas hover:text-ink"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted hover:bg-canvas hover:text-ink"
               >
-                <X className="h-4 w-4" strokeWidth={1.6} />
+                <X className="h-5 w-5" strokeWidth={1.6} />
               </button>
             </div>
-            <nav className="flex-1 space-y-1 p-3" aria-label="Mobile navigation">
-              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-                const active =
-                  href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+            <div className="flex-1 overflow-y-auto p-3 space-y-1">
+              <p className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                Tools & Insights
+              </p>
+              {NAV_ITEMS.slice(3).map(({ href, label, icon: Icon }) => {
+                const active = pathname.startsWith(href);
                 return (
                   <Link
                     key={href}
                     href={href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => setMobileMenuOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm",
+                      "flex min-h-[48px] items-center justify-between rounded-lg px-3.5 py-3 text-sm transition-colors active:scale-[0.99]",
                       active
                         ? "bg-olive text-white font-medium"
-                        : "text-ink-muted hover:bg-canvas hover:text-ink",
+                        : "text-ink hover:bg-canvas",
                     )}
                   >
-                    <Icon className="h-4 w-4" strokeWidth={1.6} />
-                    {label}
+                    <span className="flex items-center gap-3.5">
+                      <Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                      <span>{label}</span>
+                    </span>
+                    <ChevronRight
+                      className={cn(
+                        "h-4 w-4",
+                        active ? "text-white/75" : "text-ink-muted",
+                      )}
+                      strokeWidth={1.6}
+                    />
                   </Link>
                 );
               })}
-            </nav>
-            <div className="border-t border-line p-4">
-              <Link href="/to-buy?capture=1" onClick={() => setMobileOpen(false)}>
-                <Button variant="primary" className="w-full">
-                  <Camera className="h-4 w-4" strokeWidth={1.6} />
-                  Capture Item
-                </Button>
-              </Link>
+
+              <p className="px-3 pb-1 pt-5 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                Quick Jump
+              </p>
+              {NAV_ITEMS.slice(0, 3).map(({ href, label, icon: Icon }) => {
+                const active =
+                  href === "/" ? pathname === "/" : pathname.startsWith(href);
+                const count =
+                  href === "/wardrobe"
+                    ? stats.wardrobeCount
+                    : href === "/to-buy"
+                      ? stats.activeWishlistCount
+                      : null;
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      "flex min-h-[48px] items-center justify-between rounded-lg px-3.5 py-3 text-sm transition-colors active:scale-[0.99]",
+                      active
+                        ? "bg-olive-soft text-olive font-medium"
+                        : "text-ink-muted hover:bg-canvas hover:text-ink",
+                    )}
+                  >
+                    <span className="flex items-center gap-3.5">
+                      <Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} />
+                      <span>{label}</span>
+                    </span>
+                    {hydrated && count !== null && count > 0 ? (
+                      <span className="rounded-md bg-sand px-2 py-0.5 text-xs tabular-nums text-ink">
+                        {count}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-line p-4 space-y-3">
+              <div className="flex items-center justify-between rounded-lg border border-line bg-canvas px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">
+                    {displayName}
+                  </p>
+                  <p className="truncate text-xs text-ink-muted">
+                    {mode === "supabase" ? "Cloud synced" : "Device storage"}
+                  </p>
+                </div>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      void signOut();
+                    }}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-rust"
+                  >
+                    <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    Sign out
+                  </button>
+                ) : (
+                  <Badge tone="neutral">Local</Badge>
+                )}
+              </div>
+              <p className="text-center text-[11px] text-ink-muted">
+                Swipe right to close
+              </p>
             </div>
           </aside>
         </div>
@@ -251,20 +346,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-canvas/95 px-4 backdrop-blur-sm sm:px-10">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:text-ink lg:hidden"
-            >
-              <Menu className="h-4 w-4" strokeWidth={1.6} />
-            </button>
+        <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
+          <div className="flex h-15 items-center justify-between gap-3 px-4 sm:h-16 sm:px-10">
+            {/* Mobile Brand */}
+            <Link href="/" className="inline-flex items-center lg:hidden">
+              <JapormsLogo size="sm" />
+            </Link>
 
+            {/* Desktop Search */}
             <form
               onSubmit={handleSearchSubmit}
-              className="relative hidden w-full max-w-md sm:block"
+              className="relative hidden w-full max-w-md lg:block"
             >
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
@@ -288,35 +380,99 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </button>
               ) : null}
             </form>
+
+            {/* Mobile Right Actions (44px+ touch targets) */}
+            <div className="flex items-center gap-1 lg:hidden">
+              <button
+                type="button"
+                aria-label="Toggle search"
+                onClick={() => setMobileSearchOpen((v) => !v)}
+                className={cn(
+                  "flex h-10 w-10 items-center justify-center rounded-lg border transition-colors",
+                  mobileSearchOpen || globalSearch
+                    ? "border-olive bg-olive-soft text-olive"
+                    : "border-transparent text-ink hover:bg-sand",
+                )}
+              >
+                {mobileSearchOpen ? (
+                  <X className="h-5 w-5" strokeWidth={1.6} />
+                ) : (
+                  <Search className="h-5 w-5" strokeWidth={1.6} />
+                )}
+              </button>
+              <Link
+                href="/settings"
+                aria-label="Profile and settings"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-sand"
+              >
+                <UserCircle2 className="h-5 w-5" strokeWidth={1.6} />
+              </Link>
+            </div>
+
+            {/* Desktop Right Actions */}
+            <div className="hidden items-center gap-2.5 lg:flex">
+              <Badge tone={mode === "supabase" ? "olive" : "neutral"}>
+                {mode === "supabase"
+                  ? "Cloud Synced"
+                  : supabaseConfigured
+                    ? "Local Session"
+                    : "Local Mode"}
+              </Badge>
+              <MagneticWrap>
+                <Link href="/to-buy?capture=1">
+                  <Button variant="outline" size="sm">
+                    <Camera className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    Capture
+                  </Button>
+                </Link>
+              </MagneticWrap>
+              <Link
+                href="/settings"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted transition-colors hover:bg-sand hover:text-ink"
+                aria-label="Profile and settings"
+              >
+                <UserCircle2 className="h-4 w-4" strokeWidth={1.6} />
+              </Link>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <Badge
-              tone={mode === "supabase" ? "olive" : "neutral"}
-              className="hidden sm:inline-flex"
+          {/* Expandable Mobile Search Bar */}
+          {mobileSearchOpen ? (
+            <form
+              onSubmit={handleSearchSubmit}
+              className="border-t border-line bg-surface px-4 py-2.5 lg:hidden"
             >
-              {mode === "supabase"
-                ? "Cloud Synced"
-                : supabaseConfigured
-                  ? "Local Session"
-                  : "Local Mode"}
-            </Badge>
-            <MagneticWrap>
-              <Link href="/to-buy?capture=1" className="hidden sm:inline-flex">
-                <Button variant="outline" size="sm">
-                  <Camera className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  Capture
+              <div className="relative flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                    strokeWidth={1.6}
+                  />
+                  <Input
+                    ref={searchInputRef}
+                    value={globalSearch}
+                    onChange={(e) => setGlobalSearch(e.target.value)}
+                    placeholder="Search clothes, shoes, brands..."
+                    aria-label="Search wardrobe or wishlist"
+                    className="h-10 pl-9 pr-8 bg-canvas"
+                  />
+                  {globalSearch ? (
+                    <button
+                      type="button"
+                      onClick={() => setGlobalSearch("")}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted"
+                    >
+                      <X className="h-4 w-4" strokeWidth={1.6} />
+                    </button>
+                  ) : null}
+                </div>
+                <Button type="submit" size="sm" className="h-10 px-3.5">
+                  Go
                 </Button>
-              </Link>
-            </MagneticWrap>
-            <Link
-              href="/settings"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted transition-colors hover:bg-sand hover:text-ink"
-              aria-label="Profile and settings"
-            >
-              <UserCircle2 className="h-4 w-4" strokeWidth={1.6} />
-            </Link>
-          </div>
+              </div>
+            </form>
+          ) : null}
         </header>
 
         {error ? (
@@ -339,34 +495,110 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main
           key={pathname}
-          className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-10 sm:py-10 animate-tag-in"
+          className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-8 lg:px-10 lg:py-10 animate-tag-in"
         >
           {children}
         </main>
       </div>
 
-      {/* Mobile Floating Bottom Bar */}
+      {/* Docked Mobile Bottom Tab Bar (Thumb-friendly, Safe-area aware) */}
       <nav
-        aria-label="Quick navigation"
-        className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-lg border border-line bg-surface/95 px-1 py-1.5 shadow-[0_8px_24px_rgba(36,36,36,0.08)] backdrop-blur-sm lg:hidden"
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden"
       >
-        {NAV_ITEMS.slice(0, 5).map(({ href, label, icon: Icon }) => {
-          const active =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "flex flex-col items-center gap-0.5 rounded-md px-2.5 py-1 text-[10px] font-medium transition-all active:scale-95",
-                active ? "bg-olive text-white" : "text-ink-muted",
-              )}
-            >
-              <Icon className="h-4 w-4" strokeWidth={1.6} />
-              <span className="truncate max-w-[54px]">{label.split(" ")[0]}</span>
-            </Link>
-          );
-        })}
+        <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-1 pt-1.5">
+          {/* Home */}
+          <Link
+            href="/"
+            className={cn(
+              "flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-lg px-1 transition-colors active:scale-95",
+              pathname === "/" ? "text-olive font-semibold" : "text-ink-muted",
+            )}
+          >
+            <Home className="h-5 w-5" strokeWidth={pathname === "/" ? 2 : 1.6} />
+            <span className="text-[11px] leading-none">Home</span>
+          </Link>
+
+          {/* Wardrobe */}
+          <Link
+            href="/wardrobe"
+            className={cn(
+              "relative flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-lg px-1 transition-colors active:scale-95",
+              pathname.startsWith("/wardrobe")
+                ? "text-olive font-semibold"
+                : "text-ink-muted",
+            )}
+          >
+            <span className="relative">
+              <Shirt
+                className="h-5 w-5"
+                strokeWidth={pathname.startsWith("/wardrobe") ? 2 : 1.6}
+              />
+              {hydrated && stats.wardrobeCount > 0 ? (
+                <span className="absolute -right-2.5 -top-1.5 min-w-[16px] rounded-full bg-olive px-1 text-center text-[9px] font-semibold leading-[16px] text-white">
+                  {stats.wardrobeCount > 99 ? "99+" : stats.wardrobeCount}
+                </span>
+              ) : null}
+            </span>
+            <span className="text-[11px] leading-none">Wardrobe</span>
+          </Link>
+
+          {/* Center Primary Capture Action */}
+          <Link
+            href="/to-buy?capture=1"
+            aria-label="Capture item with camera"
+            className="flex min-h-[50px] flex-col items-center justify-center gap-0.5 active:scale-95"
+          >
+            <span className="flex h-11 w-11 -translate-y-2 items-center justify-center rounded-full border-2 border-surface bg-olive text-white shadow-md">
+              <Camera className="h-5 w-5" strokeWidth={1.8} />
+            </span>
+            <span className="-mt-1.5 text-[10px] font-medium leading-none text-olive">
+              Capture
+            </span>
+          </Link>
+
+          {/* To Buy */}
+          <Link
+            href="/to-buy"
+            className={cn(
+              "relative flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-lg px-1 transition-colors active:scale-95",
+              pathname.startsWith("/to-buy")
+                ? "text-olive font-semibold"
+                : "text-ink-muted",
+            )}
+          >
+            <span className="relative">
+              <ShoppingBag
+                className="h-5 w-5"
+                strokeWidth={pathname.startsWith("/to-buy") ? 2 : 1.6}
+              />
+              {hydrated && stats.activeWishlistCount > 0 ? (
+                <span className="absolute -right-2.5 -top-1.5 min-w-[16px] rounded-full bg-ink px-1 text-center text-[9px] font-semibold leading-[16px] text-white">
+                  {stats.activeWishlistCount > 99 ? "99+" : stats.activeWishlistCount}
+                </span>
+              ) : null}
+            </span>
+            <span className="text-[11px] leading-none">To Buy</span>
+          </Link>
+
+          {/* More (Recs, Analytics, Settings) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className={cn(
+              "flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-lg px-1 transition-colors active:scale-95",
+              isMoreActive || mobileMenuOpen
+                ? "text-olive font-semibold"
+                : "text-ink-muted",
+            )}
+          >
+            <Menu
+              className="h-5 w-5"
+              strokeWidth={isMoreActive || mobileMenuOpen ? 2 : 1.6}
+            />
+            <span className="text-[11px] leading-none">More</span>
+          </button>
+        </div>
       </nav>
     </div>
   );

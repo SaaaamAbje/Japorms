@@ -184,7 +184,7 @@ export default function WardrobePage() {
           type="button"
           onClick={() => setCategoryFilter("all")}
           className={cn(
-            "shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors",
+            "shrink-0 min-h-[38px] rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors active:scale-95",
             categoryFilter === "all"
               ? "border-olive bg-olive text-white"
               : "border-line bg-surface text-ink-muted hover:bg-sand hover:text-ink",
@@ -203,7 +203,7 @@ export default function WardrobePage() {
               type="button"
               onClick={() => setCategoryFilter(cat.key)}
               className={cn(
-                "shrink-0 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                "shrink-0 min-h-[38px] rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors active:scale-95",
                 active
                   ? "border-olive bg-olive text-white"
                   : "border-line bg-surface text-ink-muted hover:bg-sand hover:text-ink",
