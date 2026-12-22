@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #F8F7F4;
+  --color-surface: #FFFFFF;
+  --color-sand: #F2F0EB;
+  --color-beige: #EAE9E5;
+  --color-line: #EAE9E5;
+  --color-line-soft: #EAE9E5;
+  --color-ink: #242424;
+  --color-ink-muted: #858585;
+  --color-ink-subtle: #858585;
+
+  /* Muted olive brand accent & restrained supporting tones */
+  --color-olive: #78836A;
+  --color-olive-hover: #646E57;
+  --color-olive-soft: #EFF2EC;
+
+  --color-navy: #78836A;
+  --color-navy-hover: #646E57;
+  --color-navy-soft: #EFF2EC;
+
+  --color-cobalt: #78836A;
+  --color-cobalt-soft: #EFF2EC;
+  --color-coral: #B85D4C;
+  --color-coral-soft: #F9ECEA;
+  --color-matcha: #78836A;
+  --color-matcha-soft: #EFF2EC;
+  --color-marigold: #B08E4B;
+  --color-marigold-soft: #F7F1E3;
+  --color-berry: #7D6472;
+  --color-berry-soft: #F3EEF1;
+
+  --color-rust: #B85D4C;
+  --color-amber: #9E7B3B;
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-inter), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #78836A;
+    color: #FFFFFF;
+  }
+
+  :focus-visible {
+    outline: 2px solid #78836A;
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pageFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tag-in {
+  animation: pageFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tag-in {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F7F4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D7D5CE;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B5B3AB;
+}
