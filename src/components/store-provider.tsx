@@ -15,6 +15,7 @@ interface Store {
   saveClothing: (item: Omit<WardrobeItem, "id"> & { id?: string }) => Promise<boolean>;
   removeClothing: (id: string) => Promise<boolean>;
   addWish: (item: Omit<WishlistItem, "id">) => Promise<boolean>;
+  updateWish: (item: WishlistItem) => Promise<boolean>;
   removeWish: (id: string) => Promise<boolean>;
   setWishStatus: (id: string, status: PurchaseStatus) => Promise<boolean>;
   updateSettings: (patch: Partial<Settings>) => Promise<boolean>;
@@ -91,6 +92,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const item = { ...input, id: newId() };
       return commit(() => db.put("wishlist", item), () => setWishlist((list) => upsert(list, item)));
     },
+    updateWish: (item) => commit(() => db.put("wishlist", item), () => setWishlist((list) => upsert(list, item))),
     removeWish: (id) => commit(() => db.remove("wishlist", id), () => setWishlist((list) => list.filter((i) => i.id !== id))),
     setWishStatus: (id, status) => {
       const found = wishlist.find((i) => i.id === id);

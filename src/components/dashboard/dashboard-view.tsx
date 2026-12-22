@@ -7,9 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DistributionBars } from "@/components/shared/distribution-bars";
 import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
-import { SuggestionList } from "@/components/shared/suggestion-list";
 import { useStore } from "@/components/store-provider";
-import { essentials } from "@/data/recommendations";
 import { categoryStats, newestFirst } from "@/lib/wardrobe";
 import { RecentItems } from "./recent-items";
 import { StatStrip } from "./stat-strip";
@@ -25,20 +23,21 @@ export function DashboardView() {
         {wardrobe.length > 0 ? (
           <RecentItems items={newestFirst(wardrobe).slice(0, 4)} />
         ) : (
-          <EmptyState icon={Shirt} title="No clothing yet" description="Your pieces appear here once you add them.">
-            <Button asChild><Link href="/wardrobe">Add your first item</Link></Button>
+          <EmptyState icon={Shirt} title="Your wardrobe starts here." description="Add the clothes and shoes you currently own to start organizing your personal collection.">
+            <Button asChild><Link href="/wardrobe?add=1">Add Your First Item</Link></Button>
           </EmptyState>
         )}
       </Section>
       <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2">
         <Section title="By category" href="/analytics" linkLabel="Analytics">
-          <DistributionBars data={categoryStats(wardrobe)} />
+          {wardrobe.length > 0 ? (
+            <DistributionBars data={categoryStats(wardrobe)} />
+          ) : (
+            <p className="py-6 text-sm text-muted-foreground">No categories to compare yet. Add clothing to see the breakdown.</p>
+          )}
         </Section>
         <Section title="To buy" href="/to-buy" linkLabel="Open list">
           <WishlistOverview items={wishlist} budget={settings.monthlyBudget} />
-        </Section>
-        <Section title="Suggested purchases (sample)" href="/recommendations" linkLabel="All suggestions" className="lg:col-span-2">
-          <SuggestionList suggestions={essentials.slice(0, 2)} />
         </Section>
       </div>
     </>

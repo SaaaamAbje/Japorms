@@ -24,7 +24,8 @@ export function ItemDetailDialog({ item, onClose, onEdit, onDelete }: Props) {
                 ["Category", item.category],
                 ["Color", item.color],
                 ["Size", item.size || "Not set"],
-                ["Estimated value", item.price ? formatPrice(item.price) : "Not set"],
+                ["Purchase price", item.price ? formatPrice(item.price) : "Not set"],
+                ["Purchase date", item.purchasedAt ? formatDate(item.purchasedAt) : "Not set"],
                 ["Date added", formatDate(item.addedAt)],
                 ["Notes", item.notes ?? "None"],
               ].map(([label, value]) => (

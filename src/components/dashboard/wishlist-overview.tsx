@@ -11,7 +11,9 @@ export function WishlistOverview({ items, budget }: { items: WishlistItem[]; bud
         {open.length} to buy · {formatPrice(totalPrice(open))} estimated · {budget > 0 ? `${formatPrice(budget)} monthly budget` : "no budget set"}
       </p>
       {open.length === 0 ? (
-        <p className="py-6 text-sm">Nothing left to buy.</p>
+        <p className="py-6 text-sm">
+          {items.length === 0 ? "Nothing on your wishlist yet. Capture or add something you want to buy." : "Everything on your list is marked purchased."}
+        </p>
       ) : (
         <ul className="mt-2 divide-y">
           {newestFirst(open).slice(0, 4).map((item) => (

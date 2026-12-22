@@ -1,4 +1,4 @@
-# Porma — Phase 1
+# Porma — Phase 2
 
 Personal wardrobe and shopping wishlist. Frontend only. Your data is saved in your browser (IndexedDB).
 
@@ -27,7 +27,7 @@ src/
     wishlist/     list, card, add form
     settings/     settings view
     store-provider.tsx   app state, saved to IndexedDB
-  data/           default settings, sample recommendations
+  data/           default settings
   types/          domain types
   lib/            database, photo resizing, formatting, filtering
 ```
@@ -36,4 +36,5 @@ src/
 
 - Data stays in one browser on one device, and is tied to the address (`localhost:3100`). Clearing site data erases it. There is no backup or sync.
 - No database server, authentication, AI or camera access.
-- Recommendations are hand-written samples.
+- Recommendations are not built yet.
+- No sample data: every item shown was entered by you.

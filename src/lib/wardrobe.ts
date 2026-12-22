@@ -5,10 +5,15 @@ export const GROUPS = {
   Tops: ["T-shirts", "Shirts", "Sweatshirts", "Hoodies"],
   Bottoms: ["Shorts", "Jeans", "Trousers"],
   Outerwear: ["Jackets"],
+  Accessories: ["Accessories"],
 } satisfies Record<string, Category[]>;
 
+export type GroupName = keyof typeof GROUPS;
+
+export const inGroup = (category: Category, group: GroupName) => (GROUPS[group] as Category[]).includes(category);
+
 export const countGroup = (items: WardrobeItem[], group: keyof typeof GROUPS) =>
-  items.filter((i) => (GROUPS[group] as Category[]).includes(i.category)).length;
+  items.filter((i) => inGroup(i.category, group)).length;
 
 export const categoryStats = (items: WardrobeItem[]) =>
   CATEGORIES.map((category) => {
@@ -32,12 +37,12 @@ export type SortKey = keyof typeof SORTS;
 
 export function filterAndSort(
   items: WardrobeItem[],
-  { query, category, color, sort }: { query: string; category: string; color: string; sort: SortKey },
+  { group, query, category, color, sort }: { group: GroupName | ""; query: string; category: string; color: string; sort: SortKey },
 ) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = items.filter((i) => {
     const text = `${i.name} ${i.brand} ${i.category} ${i.color}`.toLowerCase();
-    return words.every((w) => text.includes(w)) && (!category || i.category === category) && (!color || i.color === color);
+    return words.every((w) => text.includes(w)) && (!group || inGroup(i.category, group)) && (!category || i.category === category) && (!color || i.color === color);
   });
   const compare: Record<SortKey, (a: WardrobeItem, b: WardrobeItem) => number> = {
     newest: (a, b) => b.addedAt.localeCompare(a.addedAt),

@@ -29,6 +29,8 @@ export interface WardrobeItem {
   price: number;
   /** ISO date, YYYY-MM-DD */
   addedAt: string;
+  /** ISO date, only if the user entered it */
+  purchasedAt?: string;
   notes?: string;
   /** The user's photo as a JPEG data URL */
   imageUrl?: string;
@@ -54,14 +56,4 @@ export interface Settings {
   monthlyBudget: number;
   theme: "light" | "dark" | "system";
   density: "comfortable" | "compact";
-}
-
-export interface Suggestion {
-  id: string;
-  name: string;
-  category: Category;
-  color: ColorName;
-  estimatedPrice: number;
-  priority: Priority;
-  reason: string;
 }

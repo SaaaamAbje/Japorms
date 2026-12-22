@@ -21,6 +21,7 @@ export function WishlistView() {
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
   const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<WishlistItem | null>(null);
   const [removed, setRemoved] = useState<{ item: WishlistItem; at: number } | null>(null);
 
   const q = query.trim().toLowerCase();
@@ -69,7 +70,7 @@ export function WishlistView() {
 
       {items.length === 0 ? (
         wishlist.length === 0 ? (
-          <EmptyState icon={ShoppingBag} title="Your list is empty" description="Add something you are thinking of buying.">
+          <EmptyState icon={ShoppingBag} title="Nothing on your wishlist yet." description="Capture or add something you want to buy.">
             <Button onClick={() => setDialog("add")}><Plus />Add an item</Button>
           </EmptyState>
         ) : (
@@ -81,11 +82,19 @@ export function WishlistView() {
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
           {items.map((item) => (
             <li key={item.id} className="flex min-w-0 flex-col [&>article]:flex-1">
-              <WishlistCard item={item} onStatus={(s) => setWishStatus(item.id, s)} onRemove={() => { removeWish(item.id); setRemoved({ item, at: resetCount }); }} />
+              <WishlistCard item={item} onStatus={(s) => setWishStatus(item.id, s)} onEdit={() => setEditing(item)} onRemove={() => { removeWish(item.id); setRemoved({ item, at: resetCount }); }} />
             </li>
           ))}
         </ul>
       )}
+
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        {editing && (
+          <DialogContent title="Edit wishlist item" description="Saved in this browser on this device.">
+            <AddItemForm item={editing} onDone={() => setEditing(null)} />
+          </DialogContent>
+        )}
+      </Dialog>
 
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
         {dialog === "add" && (

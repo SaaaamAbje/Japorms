@@ -9,11 +9,14 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { todayIso } from "@/lib/format";
 import { resizePhoto } from "@/lib/image";
+import { GROUPS, type GroupName } from "@/lib/wardrobe";
 import { CATEGORIES, COLORS, type Category, type ColorName, type WardrobeItem } from "@/types";
 
-interface Errors { name?: string; price?: string; photo?: string }
+interface Errors { name?: string; category?: string; color?: string; price?: string; date?: string; photo?: string }
 
-export function ClothingForm({ item, onDone }: { item?: WardrobeItem; onDone: () => void }) {
+export function ClothingForm({ item, group, onDone }: { item?: WardrobeItem; group: GroupName | ""; onDone: () => void }) {
+  // A group with a single category can only mean that category.
+  const only = group && GROUPS[group].length === 1 ? GROUPS[group][0] : "";
   const { saveClothing } = useStore();
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
@@ -33,7 +36,11 @@ export function ClothingForm({ item, onDone }: { item?: WardrobeItem; onDone: ()
     const file = photo instanceof File && photo.size > 0 ? photo : undefined;
 
     const found: Errors = {};
+    const purchasedAt = text("purchasedAt");
     if (!name) found.name = "Enter a name.";
+    if (!text("category")) found.category = "Choose a category.";
+    if (!text("color")) found.color = "Choose a color.";
+    if (purchasedAt > todayIso()) found.date = "The date cannot be in the future.";
     if (!Number.isFinite(price) || price < 0) found.price = "Enter zero or more.";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
@@ -58,6 +65,7 @@ export function ClothingForm({ item, onDone }: { item?: WardrobeItem; onDone: ()
         color: text("color") as ColorName,
         size: text("size"),
         price,
+        purchasedAt: purchasedAt || undefined,
         notes: text("notes") || undefined,
         addedAt: item?.addedAt ?? todayIso(),
         imageUrl,
@@ -84,11 +92,12 @@ export function ClothingForm({ item, onDone }: { item?: WardrobeItem; onDone: ()
         <input name="photo" type="file" accept="image/*" className={fileInputClass} />
       </Field>
       <Field label="Name" error={errors.name} className="sm:col-span-2"><Input name="name" defaultValue={item?.name} aria-invalid={!!errors.name} maxLength={80} /></Field>
-      <Field label="Category"><NativeSelect name="category" defaultValue={item?.category}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</NativeSelect></Field>
-      <Field label="Color"><NativeSelect name="color" defaultValue={item?.color}>{Object.keys(COLORS).map((c) => <option key={c}>{c}</option>)}</NativeSelect></Field>
+      <Field label="Category" error={errors.category}><NativeSelect name="category" defaultValue={item?.category ?? only}><option value="" disabled>Choose…</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</NativeSelect></Field>
+      <Field label="Color" error={errors.color}><NativeSelect name="color" defaultValue={item?.color ?? ""}><option value="" disabled>Choose…</option>{Object.keys(COLORS).map((c) => <option key={c}>{c}</option>)}</NativeSelect></Field>
       <Field label="Brand (optional)"><Input name="brand" defaultValue={item?.brand} maxLength={60} /></Field>
       <Field label="Size (optional)"><Input name="size" defaultValue={item?.size} maxLength={20} /></Field>
-      <Field label="Price or value in ₱ (optional)" error={errors.price} className="sm:col-span-2"><Input name="price" type="number" inputMode="decimal" min="0" step="any" defaultValue={item?.price || ""} /></Field>
+      <Field label="Purchase price in ₱ (optional)" error={errors.price}><Input name="price" type="number" inputMode="decimal" min="0" step="0.01" defaultValue={item?.price || ""} /></Field>
+      <Field label="Purchase date (optional)" error={errors.date}><Input name="purchasedAt" type="date" max={todayIso()} defaultValue={item?.purchasedAt} /></Field>
       <Field label="Notes (optional)" className="sm:col-span-2"><Input name="notes" defaultValue={item?.notes} maxLength={200} /></Field>
       <p role="status" className="text-sm text-muted-foreground sm:col-span-2">{added && `Added ${added}. Enter the next one.`}</p>
       <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
