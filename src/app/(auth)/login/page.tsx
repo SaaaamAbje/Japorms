@@ -52,7 +52,7 @@ function LoginFormInner() {
       <div className="space-y-1.5">
         <h1 className="font-serif text-3xl font-medium text-ink">Sign in</h1>
         <p className="text-sm text-ink-muted">
-          Access your private Porma wardrobe and wishlist across devices.
+          Access your private Japorms wardrobe and wishlist across devices.
         </p>
       </div>
 
@@ -127,7 +127,7 @@ function LoginFormInner() {
       </Panel>
 
       <p className="text-center text-xs text-ink-muted">
-        New to Porma?{" "}
+        New to Japorms?{" "}
         <Link href="/signup" className="font-medium text-navy hover:underline">
           Create an account
         </Link>

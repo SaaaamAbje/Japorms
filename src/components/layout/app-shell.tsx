@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form-controls";
 import { Badge } from "@/components/ui/primitives";
 import { MagneticWrap } from "@/components/ui/gestures";
+import { JapormsLogo } from "@/components/common/logo";
 import { cn } from "@/lib/utils";
 import { usePorma } from "@/providers/porma-provider";
 
@@ -90,11 +91,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-surface lg:flex">
         <div className="flex h-16 items-center border-b border-line px-6">
-          <Link href="/" className="flex items-baseline gap-2">
-            <span className="font-serif text-xl font-semibold tracking-tight text-ink">
-              Porma
-            </span>
-            <span className="text-[11px] font-medium text-olive">Wardrobe</span>
+          <Link href="/" className="flex items-center">
+            <JapormsLogo size="md" />
           </Link>
         </div>
 
@@ -207,9 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface shadow-lg"
           >
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
-              <span className="font-serif text-xl font-semibold tracking-tight text-ink">
-                Porma
-              </span>
+              <JapormsLogo size="sm" />
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}

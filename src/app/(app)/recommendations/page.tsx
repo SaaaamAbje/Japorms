@@ -30,7 +30,7 @@ export default function RecommendationsPage() {
         <EmptyState
           icon={Sparkles}
           title="Add items to unlock analysis"
-          description="Porma never fabricates wardrobe gaps or buying advice. Register the clothing and shoes you own—or save products to To Buy—to inspect real overlaps, missing categories, and color balance."
+          description="Japorms never fabricates wardrobe gaps or buying advice. Register the clothing and shoes you own—or save products to To Buy—to inspect real overlaps, missing categories, and color balance."
           primaryAction={
             <Link href="/wardrobe">
               <Button>

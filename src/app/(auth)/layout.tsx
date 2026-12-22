@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { JapormsLogo } from "@/components/common/logo";
 
 export default function AuthLayout({
   children,
@@ -8,8 +9,8 @@ export default function AuthLayout({
   return (
     <div className="grid min-h-screen grid-cols-1 bg-canvas lg:grid-cols-2">
       <div className="hidden flex-col justify-between border-r border-line bg-olive p-12 text-white lg:flex">
-        <Link href="/" className="font-serif text-2xl font-semibold tracking-tight">
-          Porma
+        <Link href="/" className="inline-flex">
+          <JapormsLogo size="lg" inverted />
         </Link>
 
         <div className="max-w-md space-y-4">
@@ -29,11 +30,8 @@ export default function AuthLayout({
 
       <div className="flex flex-col items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md space-y-8">
-          <Link
-            href="/"
-            className="inline-block font-serif text-2xl font-semibold tracking-tight text-ink lg:hidden"
-          >
-            Porma
+          <Link href="/" className="inline-flex lg:hidden">
+            <JapormsLogo size="md" />
           </Link>
           {children}
         </div>

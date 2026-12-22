@@ -17,8 +17,8 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: "Porma — Personal Wardrobe & Shopping Studio",
-    template: "%s · Porma",
+    default: "Japorms — Personal Wardrobe & Shopping Studio",
+    template: "%s · Japorms",
   },
   description:
     "Manage your personal wardrobe, capture items to buy, analyze gaps, and track your style budget.",

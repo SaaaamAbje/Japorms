@@ -1,5 +1,5 @@
 -- ============================================================================
--- PORMA — INITIAL DATABASE SCHEMA, ROW LEVEL SECURITY & STORAGE POLICIES
+-- JAPORMS — INITIAL DATABASE SCHEMA, ROW LEVEL SECURITY & STORAGE POLICIES
 -- Run this migration in your Supabase SQL Editor or via Supabase CLI.
 -- Zero sample data is inserted by design.
 -- ============================================================================

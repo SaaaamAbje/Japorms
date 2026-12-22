@@ -123,7 +123,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "porma-wardrobe-export.csv";
+    link.download = "japorms-wardrobe-export.csv";
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -144,7 +144,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "porma-backup.json";
+    link.download = "japorms-backup.json";
     link.click();
     URL.revokeObjectURL(url);
   }

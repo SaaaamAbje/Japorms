@@ -358,7 +358,7 @@ export default function DashboardPage() {
 
             {analysisReport.gaps.length === 0 ? (
               <p className="text-xs leading-relaxed text-ink-muted">
-                Once you register owned items, Porma highlights gaps, overlaps,
+                Once you register owned items, Japorms highlights gaps, overlaps,
                 and complementary color notes here.
               </p>
             ) : (

@@ -1,10 +1,10 @@
-# Porma
+# Japorms
 
 Personal wardrobe management and shopping recommendation web application built with **Next.js App Router**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
 
 ## Core Principle: Zero Sample Data
 
-Every new Porma workspace or account begins completely empty:
+Every new Japorms workspace or account begins completely empty:
 - Wardrobe: `0 items`
 - Wishlist (`To Buy`): `0 items`
 - Purchase history: `0 items`
@@ -46,7 +46,7 @@ Open `http://localhost:3000`.
    - `http://localhost:3000/auth/callback` (development)
    - `https://<your-production-domain>/auth/callback` (production)
 
-> When Supabase environment variables are not yet set, Porma operates cleanly in local browser-storage mode. Once you connect Supabase and sign in, **Settings → Migrate Local Data** safely copies any user-entered local records without deleting your local copy until you explicitly confirm.
+> When Supabase environment variables are not yet set, Japorms operates cleanly in local browser-storage mode. Once you connect Supabase and sign in, **Settings → Migrate Local Data** safely copies any user-entered local records without deleting your local copy until you explicitly confirm.
 
 ## Camera Capture Notes
 
